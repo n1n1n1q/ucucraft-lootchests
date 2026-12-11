@@ -1,0 +1,29 @@
+# UCUCraft Loot Chests
+#
+# A loot chest refills from its table some time after it is looted:
+#   delay = respawn + epsilon, epsilon uniform in [-noise, +noise], never below min-delay.
+# Durations: 90s, 30m, 1h30m, 2d (a bare number means seconds).
+# Each chest can override respawn and noise (/lootchest set <table> [respawn] [noise]);
+# otherwise its table's values apply, then these defaults.
+
+defaults:
+  respawn: 30m
+  noise: 5m
+
+# Shortest possible delay after the noise is applied.
+min-delay: 1m
+
+# When a filled chest counts as looted:
+#   take  - a player closes it after removing any item
+#   empty - a player closes it and it is empty
+looted-when: take
+
+# Clear leftovers before refilling, so loot does not pile up.
+clear-on-refill: true
+
+# Seconds between checks for chests due to refill. Chests in unloaded chunks refill when
+# their chunk is loaded and checked, or when a player opens them.
+check-interval: 5
+
+# Stop hoppers and hopper minecarts from draining loot chests.
+block-hoppers: true

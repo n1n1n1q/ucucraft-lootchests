@@ -1,0 +1,34 @@
+# Loot tables. Edit here, or add the item in your hand with
+#   /lootchest additem <table> <weight> [min] [max]
+# (held items keep names, enchantments and plugin data, so UCUCraft custom items work).
+#
+# rolls: how many entries are drawn (min and max, inclusive). Entries are drawn by weight,
+#   with repeats allowed.
+# entries: material or item (a saved item stack), amount (n or [min, max]), weight.
+# vanilla: optional vanilla or datapack loot table, filled before the entries.
+# respawn / noise: optional; override config.yml defaults for chests using this table.
+
+tables:
+  supplies:
+    rolls: [3, 6]
+    entries:
+      - {material: BREAD, amount: [2, 6], weight: 10}
+      - {material: COOKED_COD, amount: [1, 4], weight: 6}
+      - {material: TORCH, amount: [4, 16], weight: 8}
+      - {material: ARROW, amount: [4, 12], weight: 5}
+      - {material: IRON_INGOT, amount: [1, 3], weight: 3}
+      - {material: GOLD_INGOT, amount: [1, 2], weight: 2}
+      - {material: DIAMOND, amount: 1, weight: 1}
+
+  treasure:
+    respawn: 2h
+    noise: 30m
+    rolls: [2, 4]
+    entries:
+      - {material: GOLD_INGOT, amount: [2, 6], weight: 6}
+      - {material: EMERALD, amount: [1, 4], weight: 5}
+      - {material: DIAMOND, amount: [1, 2], weight: 2}
+      - {material: ENCHANTED_GOLDEN_APPLE, amount: 1, weight: 1}
+
+  dungeon:
+    vanilla: minecraft:chests/simple_dungeon

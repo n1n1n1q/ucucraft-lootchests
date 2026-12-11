@@ -1,0 +1,18 @@
+name: UcucraftLootChests
+main: net.ucucraft.lootchests.LootChestsPlugin
+version: '${version}'
+api-version: '26.4'
+author: Ucucraft
+description: Loot chests that refill from configurable tables some time after they are looted.
+
+commands:
+  lootchest:
+    description: Manage loot chests and loot tables.
+    usage: /lootchest <set|remove|info|refill|list|tables|additem|reload>
+    aliases: [lc]
+    permission: ucucraftlootchests.admin
+
+permissions:
+  ucucraftlootchests.admin:
+    description: Create, remove and refill loot chests and edit loot tables.
+    default: op
