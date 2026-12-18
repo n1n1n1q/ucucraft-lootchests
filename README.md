@@ -21,7 +21,7 @@ Any container works: chests (a double chest fills as one), barrels, shulker boxe
 
 ## Configuration
 
-`config.yml` holds the defaults: `respawn` 30m, `noise` 5m, `min-delay` 1m, `looted-when`, `clear-on-refill`, `check-interval`, `block-hoppers`. Durations are written like `90s`, `30m`, `1h30m` or `2d`.
+`config.yml` holds the language and the defaults: `respawn` 30m, `noise` 5m, `min-delay` 1m, `looted-when`, `clear-on-refill`, `check-interval`, `block-hoppers`. Durations are written like `90s`, `30m`, `1h30m` or `2d`.
 
 `tables.yml` holds the loot tables:
 
@@ -44,10 +44,11 @@ To add custom items, hold one and run `/lootchest additem <table> <weight> [min]
 
 ## Commands
 
-All need `ucucraftlootchests.admin` (op). Alias `/lc`. Commands that target a chest use the container you look at, within 6 blocks.
+All are admin commands. Alias `/lc`. Commands that target a chest use the container you look at, within 6 blocks.
 
 | Command | Effect |
 |---|---|
+| `/lootchest help` | List the commands. Also shown with no arguments |
 | `/lootchest set <table> [respawn] [noise]` | Make the container a loot chest (or change its table) and fill it |
 | `/lootchest remove` | Stop it being a loot chest; contents stay |
 | `/lootchest info` | Table, delay, and time to refill |
@@ -55,12 +56,22 @@ All need `ucucraftlootchests.admin` (op). Alias `/lc`. Commands that target a ch
 | `/lootchest list` | All loot chests and their state |
 | `/lootchest tables` | Loaded tables |
 | `/lootchest additem <table> <weight> [min] [max]` | Add the held item to a table (creates it) |
-| `/lootchest reload` | Reload `config.yml` and `tables.yml` |
+| `/lootchest reload` | Reload `config.yml`, the language file and `tables.yml` |
+
+## Permissions
+
+| Permission | Default | Grants |
+|---|---|---|
+| `ucucraft.lootchests.admin` | op | Every `/lootchest` command |
+
+## Messages
+
+Chat replies use the `[Loot]` prefix in yellow (`[Скарби]` in Ukrainian). The plugin sends nothing to the action bar, boss bar or titles, and follows the [plugin conventions](https://github.com/n1n1n1q/ucucraft-map/blob/main/CONVENTIONS.md) with no exceptions. Text lives in `lang/en.yml` and `lang/uk.yml`; pick one with `language` in `config.yml`. New keys are added to an existing file on startup and edited values are kept. Durations in replies use the same `1h30m` form the commands accept.
 
 ## Build
 
 ```sh
-sh gradlew build   # JDK 25; output build/libs/UcucraftLootChests-<version>.jar
+sh gradlew build   # JDK 25; output build/libs/ucucraft-lootchests-<version>.jar
 ```
 
-Tests cover duration parsing, the delay bounds and spread, weighted draws, amount ranges and looting detection. The vanilla loot table fill uses Paper's `LootTable.fillInventory`, which is deprecated but still works on 26.4. The plugin has not yet been run on a live server.
+Tests cover the language files, duration parsing, the delay bounds and spread, weighted draws, amount ranges and looting detection. The vanilla loot table fill uses Paper's `LootTable.fillInventory`, which is deprecated but still works on 26.4. The plugin has not yet been run on a live server.
