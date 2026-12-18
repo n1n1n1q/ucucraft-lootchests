@@ -6,8 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.ucucraft.lootchests.ChestRegistry.LootChest;
 import net.ucucraft.lootchests.ChestRegistry.State;
 import org.bukkit.block.Block;
@@ -21,9 +19,10 @@ import org.bukkit.scheduler.BukkitTask;
 
 public final class LootChestsPlugin extends JavaPlugin {
     private static final List<String> SUBCOMMANDS =
-        List.of("set", "remove", "info", "refill", "list", "tables", "additem", "reload");
+        List.of("help", "set", "remove", "info", "refill", "list", "tables", "additem", "reload");
 
     private LootService service;
+    private final Lang lang = new Lang(this);
     private BukkitTask task;
 
     @Override
@@ -35,7 +34,7 @@ public final class LootChestsPlugin extends JavaPlugin {
         service = new LootService(chests, tables, getLogger());
         chests.load();
         reload();
-        getServer().getPluginManager().registerEvents(new ChestListener(service), this);
+        getServer().getPluginManager().registerEvents(new ChestListener(service, lang), this);
         getLogger().info(chests.all().size() + " loot chests, " + tables.all().size() + " tables");
     }
 
@@ -46,6 +45,7 @@ public final class LootChestsPlugin extends JavaPlugin {
 
     private void reload() {
         reloadConfig();
+        lang.load(getConfig().getString("language", "en"));
         service.configure(getConfig());
         service.tables().load();
         for (LootChest c : service.chests().all())
@@ -58,23 +58,27 @@ public final class LootChestsPlugin extends JavaPlugin {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length == 0) return false;
-        String sub = args[0].toLowerCase(Locale.ROOT);
+        String sub = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
+            case "help" -> {
+                lang.send(sender, "help-header");
+                for (String s : SUBCOMMANDS) if (!s.equals("help")) lang.line(sender, "help-" + s);
+            }
             case "reload" -> {
                 reload();
-                ok(sender, "Reloaded config and " + service.tables().all().size() + " tables.");
+                lang.send(sender, "reloaded", "tables", String.valueOf(service.tables().all().size()));
             }
             case "list" -> list(sender);
             case "tables" -> {
                 for (LootTables.Table t : service.tables().all())
-                    info(sender, t.name() + ": " + t.drops().entries().size() + " entries, rolls "
-                        + t.rollsMin() + "–" + t.rollsMax() + (t.vanilla() != null ? ", vanilla " + t.vanilla() : ""));
-                if (service.tables().all().isEmpty()) info(sender, "No tables. Add one in tables.yml.");
+                    lang.line(sender, t.vanilla() != null ? "table-line-vanilla" : "table-line", "table", t.name(),
+                        "entries", String.valueOf(t.drops().entries().size()), "min", String.valueOf(t.rollsMin()),
+                        "max", String.valueOf(t.rollsMax()), "vanilla", String.valueOf(t.vanilla()));
+                if (service.tables().all().isEmpty()) lang.send(sender, "no-tables");
             }
             case "set", "remove", "info", "refill", "additem" -> {
                 if (!(sender instanceof Player player)) {
-                    error(sender, "Run this in game.");
+                    lang.send(sender, "players-only");
                     return true;
                 }
                 switch (sub) {
@@ -85,9 +89,7 @@ public final class LootChestsPlugin extends JavaPlugin {
                     default -> addItem(player, args);
                 }
             }
-            default -> {
-                return false;
-            }
+            default -> lang.send(sender, "usage");
         }
         return true;
     }
@@ -95,7 +97,7 @@ public final class LootChestsPlugin extends JavaPlugin {
     private Block target(Player player) {
         Block block = player.getTargetBlockExact(6);
         if (block == null || !(block.getState(false) instanceof Container)) {
-            error(player, "Look at a chest, barrel or other container within 6 blocks.");
+            lang.send(player, "look-at-container");
             return null;
         }
         return block;
@@ -103,11 +105,11 @@ public final class LootChestsPlugin extends JavaPlugin {
 
     private void set(Player player, String[] args) {
         if (args.length < 2) {
-            error(player, "Usage: /lootchest set <table> [respawn] [noise]");
+            lang.send(player, "usage-set");
             return;
         }
         if (service.tables().get(args[1]) == null) {
-            error(player, "No table " + args[1] + ". See /lootchest tables.");
+            lang.send(player, "no-such-table", "table", args[1]);
             return;
         }
         Long respawn = null, noise = null;
@@ -122,14 +124,13 @@ public final class LootChestsPlugin extends JavaPlugin {
         chest.noise = noise;
         service.refill(chest);
         service.chests().save();
-        ok(player, "Loot chest set: table " + chest.table + ", refills " + service.respawn(chest).describe()
-            + " after it is looted. Filled now.");
+        lang.send(player, "set", "table", chest.table, "delay", service.respawn(chest).describe());
     }
 
     private Long parse(Player player, String text) {
         long ms = Durations.parse(text);
         if (ms < 0) {
-            error(player, "Not a duration: " + text + " (try 90s, 30m, 1h30m, 2d)");
+            lang.send(player, "bad-duration", "text", text);
             return null;
         }
         return ms;
@@ -139,7 +140,7 @@ public final class LootChestsPlugin extends JavaPlugin {
         Block block = target(player);
         if (block == null) return null;
         LootChest chest = service.chests().find(block);
-        if (chest == null) error(player, "That container is not a loot chest.");
+        if (chest == null) lang.send(player, "not-loot-chest");
         return chest;
     }
 
@@ -148,15 +149,15 @@ public final class LootChestsPlugin extends JavaPlugin {
         if (chest == null) return;
         service.chests().remove(chest);
         service.chests().save();
-        ok(player, "No longer a loot chest. Its contents were left as they are.");
+        lang.send(player, "removed");
     }
 
     private void info(Player player) {
         LootChest chest = targetChest(player);
         if (chest == null) return;
-        info(player, "Table " + chest.table + ", refills " + service.respawn(chest).describe() + " after looting.");
-        if (chest.state == State.FILLED) info(player, "Filled; waiting to be looted.");
-        else info(player, "Looted; refills in " + Durations.format(chest.refillAt - System.currentTimeMillis()) + ".");
+        lang.send(player, "info", "table", chest.table, "delay", service.respawn(chest).describe());
+        if (chest.state == State.FILLED) lang.line(player, "info-filled");
+        else lang.line(player, "info-looted", "time", Durations.format(chest.refillAt - System.currentTimeMillis()));
     }
 
     private void refill(Player player) {
@@ -164,18 +165,18 @@ public final class LootChestsPlugin extends JavaPlugin {
         if (chest == null) return;
         if (service.refill(chest)) {
             service.chests().save();
-            ok(player, "Refilled from " + chest.table + ".");
-        } else error(player, "Could not refill; see the server log.");
+            lang.send(player, "refilled", "table", chest.table);
+        } else lang.send(player, "refill-failed");
     }
 
     private void addItem(Player player, String[] args) {
         if (args.length < 3) {
-            error(player, "Usage: /lootchest additem <table> <weight> [min] [max]");
+            lang.send(player, "usage-additem");
             return;
         }
         ItemStack held = player.getInventory().getItemInMainHand();
         if (held.isEmpty()) {
-            error(player, "Hold the item to add.");
+            lang.send(player, "hold-item");
             return;
         }
         int weight, min, max;
@@ -184,32 +185,34 @@ public final class LootChestsPlugin extends JavaPlugin {
             min = args.length >= 4 ? Integer.parseInt(args[3]) : held.getAmount();
             max = args.length >= 5 ? Integer.parseInt(args[4]) : min;
         } catch (NumberFormatException e) {
-            error(player, "Weight and amounts must be whole numbers.");
+            lang.send(player, "not-whole-numbers");
             return;
         }
         if (weight <= 0 || min < 1 || max < min) {
-            error(player, "Weight must be positive and 1 ≤ min ≤ max.");
+            lang.send(player, "bad-amounts");
             return;
         }
         try {
             service.tables().addItem(args[1], held, weight, min, max);
-            ok(player, "Added " + held.getType().getKey().getKey() + " ×" + (min == max ? min : min + "–" + max)
-                + " (weight " + weight + ") to " + args[1].toLowerCase(Locale.ROOT) + ".");
+            lang.send(player, "added", "item", held.getType().getKey().getKey(),
+                "amount", min == max ? String.valueOf(min) : min + "–" + max, "weight", String.valueOf(weight),
+                "table", args[1].toLowerCase(Locale.ROOT));
         } catch (IOException e) {
-            error(player, "Could not save tables.yml: " + e.getMessage());
+            lang.send(player, "save-failed", "error", String.valueOf(e.getMessage()));
         }
     }
 
     private void list(CommandSender sender) {
         var all = service.chests().all();
         if (all.isEmpty()) {
-            info(sender, "No loot chests.");
+            lang.send(sender, "no-chests");
             return;
         }
         long now = System.currentTimeMillis();
+        lang.send(sender, "list-header", "count", String.valueOf(all.size()));
         for (LootChest c : all)
-            info(sender, c.where() + " · " + c.table + " · " + (c.state == State.FILLED ? "filled"
-                : "refills in " + Durations.format(c.refillAt - now)));
+            lang.line(sender, c.state == State.FILLED ? "list-line-filled" : "list-line-looted", "where", c.where(),
+                "table", c.table, "time", Durations.format(c.refillAt - now));
     }
 
     @Override
@@ -222,17 +225,5 @@ public final class LootChestsPlugin extends JavaPlugin {
             options = Stream.of("30m", "1h", "2h", "1d", "5m", "0s");
         String prefix = args[args.length - 1].toLowerCase(Locale.ROOT);
         return new ArrayList<>(options.filter(s -> s.toLowerCase(Locale.ROOT).startsWith(prefix)).toList());
-    }
-
-    private static void ok(CommandSender to, String text) {
-        to.sendMessage(Component.text(text, NamedTextColor.GREEN));
-    }
-
-    private static void info(CommandSender to, String text) {
-        to.sendMessage(Component.text(text, NamedTextColor.GRAY));
-    }
-
-    private static void error(CommandSender to, String text) {
-        to.sendMessage(Component.text(text, NamedTextColor.RED));
     }
 }

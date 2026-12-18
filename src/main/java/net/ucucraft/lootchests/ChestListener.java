@@ -3,8 +3,6 @@ package net.ucucraft.lootchests;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.ucucraft.lootchests.ChestRegistry.LootChest;
 import net.ucucraft.lootchests.ChestRegistry.State;
 import org.bukkit.block.Block;
@@ -25,11 +23,13 @@ import org.bukkit.inventory.ItemStack;
 /** Refills due chests when opened, notices looting, and forgets destroyed loot chests. */
 public final class ChestListener implements Listener {
     private final LootService service;
+    private final Lang lang;
     /** What each viewer saw on opening a filled loot chest. */
     private final Map<UUID, Map<ItemStack, Integer>> opened = new HashMap<>();
 
-    public ChestListener(LootService service) {
+    public ChestListener(LootService service, Lang lang) {
         this.service = service;
+        this.lang = lang;
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -80,7 +80,7 @@ public final class ChestListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         if (forget(event.getBlock()))
-            event.getPlayer().sendMessage(Component.text("Loot chest removed.", NamedTextColor.GRAY));
+            lang.send(event.getPlayer(), "broken");
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

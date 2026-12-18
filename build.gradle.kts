@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "net.ucucraft"
-version = "0.1.0"
+version = "0.9.0"
 
 repositories {
     mavenCentral()
@@ -34,9 +34,6 @@ tasks {
         filesMatching("plugin.yml") {
             expand(props)
         }
-    }
-    jar {
-        archiveBaseName.set("UcucraftLootChests")
     }
     test {
         useJUnitPlatform()

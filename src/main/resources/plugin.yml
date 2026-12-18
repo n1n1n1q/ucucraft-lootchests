@@ -8,11 +8,11 @@ description: Loot chests that refill from configurable tables some time after th
 commands:
   lootchest:
     description: Manage loot chests and loot tables.
-    usage: /lootchest <set|remove|info|refill|list|tables|additem|reload>
+    usage: /lootchest <help|set|remove|info|refill|list|tables|additem|reload>
     aliases: [lc]
-    permission: ucucraftlootchests.admin
+    permission: ucucraft.lootchests.admin
 
 permissions:
-  ucucraftlootchests.admin:
+  ucucraft.lootchests.admin:
     description: Create, remove and refill loot chests and edit loot tables.
     default: op

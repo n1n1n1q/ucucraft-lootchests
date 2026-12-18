@@ -6,6 +6,9 @@
 # Each chest can override respawn and noise (/lootchest set <table> [respawn] [noise]);
 # otherwise its table's values apply, then these defaults.
 
+# Language file in lang/ (en or uk). It also holds the chat prefix.
+language: en
+
 defaults:
   respawn: 30m
   noise: 5m
