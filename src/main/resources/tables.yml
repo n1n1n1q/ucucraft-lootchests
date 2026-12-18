@@ -4,7 +4,8 @@
 #
 # rolls: how many entries are drawn (min and max, inclusive). Entries are drawn by weight,
 #   with repeats allowed.
-# entries: material or item (a saved item stack), amount (n or [min, max]), weight.
+# entries: material, item (a saved item stack) or pattern (a Runesmith template: a vanilla trim
+#   pattern such as spire, or a Skills paper pattern such as anchor), amount (n or [min, max]), weight.
 # vanilla: optional vanilla or datapack loot table, filled before the entries.
 # respawn / noise: optional; override config.yml defaults for chests using this table.
 
@@ -19,6 +20,7 @@ tables:
       - {material: IRON_INGOT, amount: [1, 3], weight: 3}
       - {material: GOLD_INGOT, amount: [1, 2], weight: 2}
       - {material: DIAMOND, amount: 1, weight: 1}
+      - {pattern: anchor, weight: 1}
 
   treasure:
     respawn: 2h
@@ -29,6 +31,19 @@ tables:
       - {material: EMERALD, amount: [1, 4], weight: 5}
       - {material: DIAMOND, amount: [1, 2], weight: 2}
       - {material: ENCHANTED_GOLDEN_APPLE, amount: 1, weight: 1}
+      - {pattern: sentry, weight: 2}
+      - {pattern: spire, weight: 2}
+      - {pattern: snout, weight: 2}
+      - {pattern: anchor, weight: 2}
+      - {pattern: raiser, weight: 1}
 
   dungeon:
     vanilla: minecraft:chests/simple_dungeon
+    # Dungeon monsters' templates on top of the vanilla chest: undead, spiders and the dark.
+    rolls: [0, 1]
+    entries:
+      - {pattern: eye, weight: 3}
+      - {pattern: vex, weight: 3}
+      - {pattern: scythe, weight: 2}
+      - {pattern: wisp, weight: 1}
+      - {pattern: shade, weight: 1}
