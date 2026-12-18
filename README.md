@@ -66,7 +66,7 @@ All are admin commands. Alias `/lc`. Commands that target a chest use the contai
 
 ## Messages
 
-Chat replies use the `[Loot]` prefix in yellow (`[Скарби]` in Ukrainian). The plugin sends nothing to the action bar, boss bar or titles, and follows the [plugin conventions](https://github.com/n1n1n1q/ucucraft-map/blob/main/CONVENTIONS.md) with no exceptions. Text lives in `lang/en.yml` and `lang/uk.yml`; pick one with `language` in `config.yml`. New keys are added to an existing file on startup and edited values are kept. Durations in replies use the same `1h30m` form the commands accept.
+Chat replies use the `[Loot]` prefix in yellow (`[Скарби]` in Ukrainian). The plugin sends nothing to the action bar, boss bar or titles, and follows the [plugin conventions](https://github.com/ucucraft/ucucraft-map/blob/main/CONVENTIONS.md) with no exceptions. Text lives in `lang/en.yml` and `lang/uk.yml`; pick one with `language` in `config.yml`. New keys are added to an existing file on startup and edited values are kept. Durations in replies use the same `1h30m` form the commands accept.
 
 ## Build
 

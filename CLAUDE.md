@@ -7,4 +7,4 @@ Standalone Paper plugin (Paper 26.4, Java 25): registered containers refill from
 - Custom items go into tables as serialized item stacks, so the plugin has no build dependency on UCUCraft Items.
 - Build and test with `sh gradlew build`. Gradle 9.6.1 runs on JDK 25. The Minecraft launcher's `java-runtime-epsilon` is a full JDK 25 if no other is installed.
 
-[Plugin conventions](https://github.com/n1n1n1q/ucucraft-map/blob/main/CONVENTIONS.md) · [Workspace map](https://github.com/n1n1n1q/ucucraft-map/blob/main/WORKSPACE_MAP.md)
+[Plugin conventions](https://github.com/ucucraft/ucucraft-map/blob/main/CONVENTIONS.md) · [Workspace map](https://github.com/ucucraft/ucucraft-map/blob/main/WORKSPACE_MAP.md)
